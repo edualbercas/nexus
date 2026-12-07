@@ -1,29 +1,29 @@
 # Nexus — AI Router & Load Balancer
 
-Router inteligente para endpoints de IA (LLM) con balanceo de carga, health checks automáticos y failover transparente.
+Smart router for AI (LLM) endpoints with load balancing, automatic health checks, and transparent failover.
 
-> ⚠️ **Estado actual**: El modelo generado solo soporta **tools/function calling**.
+> ⚠️ **Current status**: The generated model only supports **tools/function calling**.
 >
-> 🚧 **Próximamente**: Soporte para embeddings, generación de imágenes, y clasificación de modelos por capacidad.
+> 🚧 **Coming soon**: Embeddings support, image generation, and model classification by capability.
 >
-> 💡 **Filosofía**: Proyecto personal, no es perfecto — **solo funcional**. Diseñado para consumir **menos memoria y CPU** que alternativas como OmniRouter, ideal para **Raspberry Pi o PCs de bajos recursos**.
+> 💡 **Philosophy**: Personal project, not perfect — **just functional**. Designed to consume **less memory and CPU** than alternatives like OmniRouter, ideal for **Raspberry Pi or low-resource PCs**.
 
-## Características
+## Features
 
-- **Multi-proveedor**: Mistral, NVIDIA, Ollama, Groq, Google Gemini, OpenAI-compatible
-- **Health checks automáticos**: Ping periódico, detección de degradación, quarantine de endpoints fallidos
-- **Sticky sessions**: Mantiene afinidad por modelo/cliente (TTL configurable)
-- **Ahorro de tokens (Headroom)**: Compresión inteligente de contexto con `headroom-ai` — reduce tokens de entrada hasta ~30-50% manteniendo calidad, logs de estadísticas de ahorro en tiempo real
-- **Compresión HTTP**: gzip habilitada por defecto para reducir latencia de red
-- **Logging estructurado**: Rotación y niveles configurables
-- **Configuración en caliente**: Recarga sin reiniciar (poll interval 60s)
+- **Multi-provider**: Mistral, NVIDIA, Ollama, Groq, Google Gemini, OpenAI-compatible
+- **Automatic health checks**: Periodic ping, degradation detection, quarantine of failed endpoints
+- **Sticky sessions**: Maintains client-model affinity (configurable TTL)
+- **Token savings (Headroom)**: Smart context compression with `headroom-ai` — reduces input tokens by ~30-50% preserving quality, real-time savings stats in logs
+- **HTTP compression**: gzip enabled by default to reduce network latency
+- **Structured logging**: Rotation and configurable levels
+- **Hot config reload**: Reload without restart (poll interval 60s)
 
-## Arquitectura
+## Architecture
 
 ```
 ┌─────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│  Cliente    │────▶│   Nexus Router   │────▶│  Proveedores    │
-│  (OpenAI    │     │  (Puerto 20128)  │     │  LLM APIs       │
+│  Client     │────▶│   Nexus Router   │────▶│  Providers      │
+│  (OpenAI    │     │  (Port 20128)    │     │  LLM APIs       │
 │   compat)   │     │                  │     │                 │
 └─────────────┘     └──────────────────┘     └─────────────────┘
                            │
@@ -35,160 +35,160 @@ Router inteligente para endpoints de IA (LLM) con balanceo de carga, health chec
              └───────────┘  └────────────┘
 ```
 
-## Inicio rápido
+## Quick Start
 
 ```bash
-# Clonar y entrar
+# Clone and enter
 git clone https://github.com/edualbercas/nexus.git
 cd nexus
 
-# Crear entorno virtual
+# Create virtual environment
 python3 -m venv venv
 source venv/bin/activate
 
-# Instalar dependencias
+# Install dependencies
 pip install -r requirements.txt
 
-# Copiar archivos de ejemplo y editar con tus keys
+# Copy example files and edit with your keys
 cp lista-ejemplo.txt lista.txt
 cp config-ejemplo.json config.json
-# Editar lista.txt y config.json con tus API keys reales
+# Edit lista.txt and config.json with your real API keys
 
-# Ejecutar
+# Run
 ./run.sh
-# O directamente:
+# Or directly:
 python ia_router.py
 ```
 
-## Dependencias (`requirements.txt`)
+## Dependencies (`requirements.txt`)
 
-| Paquete | Propósito |
-|---------|-----------|
-| `fastapi` | Framework web ASGI para el router HTTP |
-| `uvicorn[standard]` | Servidor ASGI de alto rendimiento |
-| `httpx` | Cliente HTTP asíncrono para llamadas a proveedores |
-| `rich` | Terminal rendering, logs bonitos y progresos |
-| `textual` | Interfaz TUI interactiva (dashboard en tiempo real) |
-| `headroom-ai` | **Compresión de tokens** — reduce contexto de entrada preservando semántica (ahorro 30-50%) |
+| Package | Purpose |
+|---------|---------|
+| `fastapi` | ASGI web framework for HTTP router |
+| `uvicorn[standard]` | High-performance ASGI server |
+| `httpx` | Async HTTP client for provider calls |
+| `rich` | Terminal rendering, pretty logs, progress bars |
+| `textual` | Interactive TUI dashboard (real-time) |
+| `headroom-ai` | **Token compression** — reduces input context preserving semantics (30-50% savings) |
 
-> **Nota**: `headroom-ai` es opcional pero recomendado. Si no está instalado, el router funciona normal pero sin compresión de tokens (verás warning en logs).
+> **Note**: `headroom-ai` is optional but recommended. If not installed, router works normally but without token compression (warning in logs).
 
-El servidor escucha en `http://0.0.0.0:20128/v1/chat/completions` (formato OpenAI).
+The server listens on `http://0.0.0.0:20128/v1/chat/completions` (OpenAI format).
 
-## Configuración
+## Configuration
 
-### `config.json` — Parámetros principales
+### `config.json` — Main Parameters
 
-| Sección | Clave | Descripción |
-|---------|-------|-------------|
-| `server` | `host`, `port` | Bind del servidor (default 0.0.0.0:20128) |
-| `router` | `model_name`, `api_key` | Modelo por defecto y key del router (**default: `1234567812345678Nexus` — cámbialo en producción**) |
-| `files` | `endpoints_list`, `blacklist`, `favorites` | Rutas a archivos de datos |
-| `scanning` | `full_scan_interval_seconds` | Health check completo (default 7200s = 2h) |
-| `scanning` | `probe_concurrency` | Checks paralelos (default 3) |
-| `degraded_detection` | `error_rate_threshold` | Umbral para marcar degradado (default 0.8) |
-| `sticky_sessions` | `ttl_seconds` | Afinidad cliente-modelo (default 3600s) |
-| `logging` | `level`, `file` | Nivel y archivo de log |
-| `compression` | `enabled` | Compresión gzip HTTP + Headroom tokens (default true) |
+| Section | Key | Description |
+|---------|-----|-------------|
+| `server` | `host`, `port` | Server bind (default 0.0.0.0:20128) |
+| `router` | `model_name`, `api_key` | Default model and router key (**default: `1234567812345678Nexus` — change in production**) |
+| `files` | `endpoints_list`, `blacklist`, `favorites` | Paths to data files |
+| `scanning` | `full_scan_interval_seconds` | Full health check (default 7200s = 2h) |
+| `scanning` | `probe_concurrency` | Parallel checks (default 3) |
+| `degraded_detection` | `error_rate_threshold` | Threshold to mark degraded (default 0.8) |
+| `sticky_sessions` | `ttl_seconds` | Client-model affinity (default 3600s) |
+| `logging` | `level`, `file` | Log level and file |
+| `compression` | `enabled` | gzip HTTP + Headroom tokens compression (default true) |
 
-> ⚠️ **Seguridad**: El router valida la `api_key` en todos los endpoints `/v1/*`. Si no configuras una key propia en `config.json` o variable de entorno `ROUTER_API_KEY`, se usa el default `1234567812345678Nexus`. **Cámbialo obligatoriamente en producción**.
+> ⚠️ **Security**: The router validates the `api_key` on all `/v1/*` endpoints. If you don't configure your own key in `config.json` or environment variable `ROUTER_API_KEY`, the default `1234567812345678Nexus` is used. **Change it mandatory in production**.
 
-### Ahorro de Tokens con Headroom
+### Token Savings with Headroom
 
-El router integra **headroom-ai** para comprimir el contexto de conversación antes de enviarlo a los proveedores LLM:
+The router integrates **headroom-ai** to compress conversation context before sending to LLM providers:
 
-- **Cómo funciona**: Reduce tokens de entrada eliminando redundancia semántica sin perder información clave
-- **Ahorro típico**: 30-50% menos tokens en requests (menos coste, menor latencia)
-- **Estadísticas en vivo**: El dashboard TUI y `/stats` muestran `% de ahorro HEADROOM` en tiempo real
-- **Control**: Se activa/desactiva via `config.json → compression.enabled` o variable de entorno `HEADROOM_ENABLED`
-- **Compatible**: Funciona con todos los proveedores (OpenAI, Mistral, Groq, Gemini, Ollama, etc.)
-- **Fallback**: Si headroom-ai no está instalado o falla, el request se envía sin comprimir (warning en logs)
+- **How it works**: Reduces input tokens by removing semantic redundancy without losing key information
+- **Typical savings**: 30-50% fewer tokens in requests (lower cost, lower latency)
+- **Live stats**: TUI dashboard and `/stats` show `HEADROOM savings %` in real time
+- **Control**: Enable/disable via `config.json → compression.enabled` or env var `HEADROOM_ENABLED`
+- **Compatible**: Works with all providers (OpenAI, Mistral, Groq, Gemini, Ollama, etc.)
+- **Fallback**: If headroom-ai not installed or fails, request sent uncompressed (warning in logs)
 
-#### Tabla de ahorro estimado por tipo de contenido
+#### Estimated Savings by Content Type
 
-| Tipo de contenido | Tokens entrada | Tokens salida | Ahorro % | Caso de uso típico |
-|-------------------|----------------|---------------|----------|-------------------|
-| Conversación larga (chat history) | 8,000 | 3,500–4,800 | **40–55%** | Chatbots con historial extenso |
-| Código + explicación | 5,000 | 2,800–3,500 | **30–45%** | Asistentes de programación |
-| Documentos técnicos / RAG | 12,000 | 6,000–8,400 | **30–50%** | QA sobre docs, manuales |
-| Prompts con few-shots | 4,000 | 2,200–2,800 | **30–45%** | Clasificación, extracción |
-| Texto repetitivo / logs | 10,000 | 3,000–5,000 | **50–70%** | Análisis de logs, telemetría |
-| Conversación corta (<1k tokens) | 800 | 600–720 | **10–25%** | Chat simple, poca redundancia |
+| Content Type | Input Tokens | Output Tokens | Savings % | Typical Use Case |
+|--------------|--------------|---------------|-----------|------------------|
+| Long conversation (chat history) | 8,000 | 3,500–4,800 | **40–55%** | Chatbots with extensive history |
+| Code + explanation | 5,000 | 2,800–3,500 | **30–45%** | Programming assistants |
+| Technical docs / RAG | 12,000 | 6,000–8,400 | **30–50%** | QA on docs, manuals |
+| Few-shot prompts | 4,000 | 2,200–2,800 | **30–45%** | Classification, extraction |
+| Repetitive text / logs | 10,000 | 3,000–5,000 | **50–70%** | Log analysis, telemetry |
+| Short conversation (<1k tokens) | 800 | 600–720 | **10–25%** | Simple chat, low redundancy |
 
-> **Nota**: El ahorro real depende de la redundancia semántica del input. Textos con mucha repetición, historial de chat largo o few-shots se comprimen más. El dashboard TUI muestra el `% de ahorro HEADROOM` acumulado en tiempo real.
+> **Note**: Actual savings depend on semantic redundancy of input. Texts with lots of repetition, long chat history, or few-shots compress more. TUI dashboard shows accumulated `HEADROOM savings %` in real time.
 
-### `lista.txt` — Endpoints (formato CSV)
+### `lista.txt` — Endpoints (CSV format)
 
 ```
-Nombre,URL,API_KEY,estado
+Name,URL,API_KEY,status
 Mistral-1,https://api.mistral.ai/v1/chat/completions,sk-xxx,active
 Groq-1,https://api.groq.com/openai/v1/chat/completions,gsk_xxx,active
 ```
 
-Estados: `active`, `inactive`, `quarantine` (auto-gestionado).
+Statuses: `active`, `inactive`, `quarantine` (auto-managed).
 
-### `blacklist.txt` — Modelos a ignorar
+### `blacklist.txt` — Models to ignore
 
-Uno por línea (nombre exacto o patrón).
+One per line (exact name or pattern).
 
-### `favoritos.txt` — Modelos preferidos
+### `favoritos.txt` — Preferred models
 
-Prioridad en selección cuando hay múltiples opciones.
+Priority in selection when multiple options available.
 
-## Uso como cliente OpenAI
+## Usage as OpenAI Client
 
 ```python
 from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:20128/v1",
-    api_key="1234567812345678Nexus"  # router api_key (default, cámbialo en config.json)
+    api_key="1234567812345678Nexus"  # router api_key (default, change in config.json)
 )
 
 response = client.chat.completions.create(
-    model="codex-prime-500b-it",  # o cualquier modelo disponible
-    messages=[{"role": "user", "content": "Hola"}]
+    model="codex-prime-500b-it",  # or any available model
+    messages=[{"role": "user", "content": "Hello"}]
 )
 ```
 
-## Endpoints expuestos
+## Exposed Endpoints
 
-| Método | Ruta | Descripción |
+| Method | Path | Description |
 |--------|------|-------------|
 | POST | `/v1/chat/completions` | Chat completions (OpenAI format) |
-| GET | `/v1/models` | Lista modelos disponibles |
-| GET | `/health` | Health check del router |
-| GET | `/stats` | Estadísticas de endpoints |
+| GET | `/v1/models` | List available models |
+| GET | `/health` | Router health check |
+| GET | `/stats` | Endpoint statistics |
 
-## Variables de entorno (opcional)
+## Environment Variables (optional)
 
 ```bash
-export NEXUS_CONFIG=/ruta/a/config.json
-export NEXUS_ENDPOINTS=/ruta/a/lista.txt
+export NEXUS_CONFIG=/path/to/config.json
+export NEXUS_ENDPOINTS=/path/to/lista.txt
 export NEXUS_LOG_LEVEL=DEBUG
-export HEADROOM_ENABLED=true        # Activa/desactiva compresión de tokens (default: true)
-export ROUTER_API_KEY="tu_key_segura"  # API key del router (default: 1234567812345678Nexus)
+export HEADROOM_ENABLED=true        # Enable/disable token compression (default: true)
+export ROUTER_API_KEY="your_secure_key"  # Router API key (default: 1234567812345678Nexus)
 ```
 
 ## Logs
 
-- Archivo: `nexus.log` (rotación automática)
-- Nivel: configurable en `config.json` (`DEBUG`, `INFO`, `WARNING`, `ERROR`)
+- File: `nexus.log` (auto-rotation)
+- Level: configurable in `config.json` (`DEBUG`, `INFO`, `WARNING`, `ERROR`)
 
-## Filosofía del proyecto
+## Project Philosophy
 
-> **Proyecto personal** — No es perfecto, **solo funcional**.
+> **Personal project** — Not perfect, **just functional**.
 
-- **Objetivo**: Router ligero que **consume menos memoria y CPU** que OmniRouter, LiteLLM, y alternativas enterprise
-- **Target**: Raspberry Pi 4/5, VPS pequeños (1-2 GB RAM), PCs antiguas, edge devices
-- **Arquitectura**: Single-process, async I/O, sin workers extra, sin base de datos
-- **Overhead**: ~30-50 MB RAM base, <1% CPU idle, escala con requests concurrentes
-- **Sin dependencias pesadas**: No Redis, no Postgres, no Java/Go runtime — solo Python + libs estándar
+- **Goal**: Lightweight router that **consumes less memory and CPU** than OmniRouter, LiteLLM, and enterprise alternatives
+- **Target**: Raspberry Pi 4/5, small VPS (1-2 GB RAM), old PCs, edge devices
+- **Architecture**: Single-process, async I/O, no extra workers, no database
+- **Overhead**: ~30-50 MB base RAM, <1% idle CPU, scales with concurrent requests
+- **No heavy dependencies**: No Redis, no Postgres, no Java/Go runtime — just Python + standard libs
 
-### Inspiración / Proyectos relacionados
+### Inspiration / Related Projects
 
-- **[nanobot](https://github.com/HKUDS/nanobot)** — Agente minimalista para LLM (HKUDS), referencia de arquitectura ligera
+- **[nanobot](https://github.com/HKUDS/nanobot)** — Minimalist LLM agent (HKUDS), reference for lightweight architecture
 
-## Licencia
+## License
 
-MIT — ver [LICENSE](LICENSE)
+MIT — see [LICENSE](LICENSE)
