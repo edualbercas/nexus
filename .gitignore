@@ -1,0 +1,30 @@
+# Entorno virtual
+venv/
+
+# Archivos con secrets/credenciales (no subir a GitHub)
+lista.txt
+config.json
+omni.json
+nexus.log
+
+# Archivos de ejemplo (estos SÍ se suben)
+# lista-ejemplo.txt
+# config-ejemplo.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,39 @@
+{
+  "version": "3.0",
+  "server": {
+    "host": "0.0.0.0",
+    "port": 20128
+  },
+  "router": {
+    "model_name": "codex-prime-500b-it",
+    "api_key": "TU_API_KEY_AQUI"
+  },
+  "files": {
+    "endpoints_list": "lista.txt",
+    "blacklist": "blacklist.txt",
+    "favorites": "favoritos.txt"
+  },
+  "scanning": {
+    "full_scan_interval_seconds": 7200,
+    "config_poll_interval_seconds": 60,
+    "ping_refresh_interval_seconds": 300,
+    "probe_concurrency": 3,
+    "probe_timeout_seconds": 5,
+    "max_models_per_provider": 50
+  },
+  "degraded_detection": {
+    "error_rate_threshold": 0.8,
+    "min_requests_for_eval": 10,
+    "check_interval_seconds": 60
+  },
+  "sticky_sessions": {
+    "ttl_seconds": 3600
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "nexus.log"
+  },
+  "compression": {
+    "enabled": true
+  }
+}

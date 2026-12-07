@@ -1,0 +1,4 @@
+# Modelos a ignorar (uno por línea)
+# Ejemplos:
+# gpt-4
+# claude-3-opus

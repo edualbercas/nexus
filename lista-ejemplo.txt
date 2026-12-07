@@ -1,0 +1,8 @@
+# Formato: Nombre,URL,API_KEY,estado
+# Ejemplos (reemplazar con tus keys reales en lista.txt):
+Mistral-1,https://api.mistral.ai/v1/chat/completions,TU_KEY_MISTRAL_AQUI,active
+Mistral-2,https://api.mistral.ai/v1/chat/completions,TU_KEY_MISTRAL_AQUI,active
+Nvidia-1,https://integrate.api.nvidia.com/v1/chat/completions,TU_KEY_NVIDIA_AQUI,active
+Ollama-1,https://ollama.com/v1/chat/completions,TU_KEY_OLLAMA_AQUI,active
+Groq-1,https://api.groq.com/openai/v1/chat/completions,TU_KEY_GROQ_AQUI,active
+Google-Gemini-1,https://generativelanguage.googleapis.com/v1beta/openai/chat/completions,TU_KEY_GEMINI_AQUI,active

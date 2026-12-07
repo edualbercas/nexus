@@ -1,0 +1,5 @@
+# Modelos preferidos (uno por línea, prioridad en selección)
+# Ejemplos:
+# codex-prime-500b-it
+# gpt-4o
+# claude-3.5-sonnet
