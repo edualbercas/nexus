@@ -82,7 +82,7 @@ El servidor escucha en `http://0.0.0.0:20128/v1/chat/completions` (formato OpenA
 | Sección | Clave | Descripción |
 |---------|-------|-------------|
 | `server` | `host`, `port` | Bind del servidor (default 0.0.0.0:20128) |
-| `router` | `model_name`, `api_key` | Modelo por defecto y key del router |
+| `router` | `model_name`, `api_key` | Modelo por defecto y key del router (**default: `1234567812345678Nexus` — cámbialo en producción**) |
 | `files` | `endpoints_list`, `blacklist`, `favorites` | Rutas a archivos de datos |
 | `scanning` | `full_scan_interval_seconds` | Health check completo (default 7200s = 2h) |
 | `scanning` | `probe_concurrency` | Checks paralelos (default 3) |
@@ -90,6 +90,8 @@ El servidor escucha en `http://0.0.0.0:20128/v1/chat/completions` (formato OpenA
 | `sticky_sessions` | `ttl_seconds` | Afinidad cliente-modelo (default 3600s) |
 | `logging` | `level`, `file` | Nivel y archivo de log |
 | `compression` | `enabled` | Compresión gzip HTTP + Headroom tokens (default true) |
+
+> ⚠️ **Seguridad**: El router valida la `api_key` en todos los endpoints `/v1/*`. Si no configuras una key propia en `config.json` o variable de entorno `ROUTER_API_KEY`, se usa el default `1234567812345678Nexus`. **Cámbialo obligatoriamente en producción**.
 
 ### Ahorro de Tokens con Headroom
 
@@ -140,7 +142,7 @@ from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:20128/v1",
-    api_key="sk-cef982245e45bac6-3b357b-a9d5aafa"  # router api_key
+    api_key="1234567812345678Nexus"  # router api_key (default, cámbialo en config.json)
 )
 
 response = client.chat.completions.create(
@@ -164,7 +166,8 @@ response = client.chat.completions.create(
 export NEXUS_CONFIG=/ruta/a/config.json
 export NEXUS_ENDPOINTS=/ruta/a/lista.txt
 export NEXUS_LOG_LEVEL=DEBUG
-export HEADROOM_ENABLED=true   # Activa/desactiva compresión de tokens (default: true)
+export HEADROOM_ENABLED=true        # Activa/desactiva compresión de tokens (default: true)
+export ROUTER_API_KEY="tu_key_segura"  # API key del router (default: 1234567812345678Nexus)
 ```
 
 ## Logs
@@ -181,6 +184,10 @@ export HEADROOM_ENABLED=true   # Activa/desactiva compresión de tokens (default
 - **Arquitectura**: Single-process, async I/O, sin workers extra, sin base de datos
 - **Overhead**: ~30-50 MB RAM base, <1% CPU idle, escala con requests concurrentes
 - **Sin dependencias pesadas**: No Redis, no Postgres, no Java/Go runtime — solo Python + libs estándar
+
+### Inspiración / Proyectos relacionados
+
+- **[nanobot](https://github.com/HKUDS/nanobot)** — Agente minimalista para LLM (HKUDS), referencia de arquitectura ligera
 
 ## Licencia
 
